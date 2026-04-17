@@ -1,0 +1,43 @@
+---
+- name: Get all BareMetalHosts
+  k8s_info:
+    api_version: metal3.io/v1alpha1
+    kind: BareMetalHost
+    namespace: "{{ NAMESPACE }}"
+  register: bmh_list
+
+- name: Verify all BMHs have completed inspection
+  assert:
+    that:
+      - item.status.provisioning.state in ['available', 'provisioned']
+      - item.status.errorCount == 0
+      - item.status.hardware is defined
+    fail_msg: "BMH {{ item.metadata.name }} failed hardware verification"
+    success_msg: "BMH {{ item.metadata.name }} passed hardware verification"
+  loop: "{{ bmh_list.resources }}"
+
+- name: Verify CPU architecture on all BMHs
+  assert:
+    that:
+      - item.status.hardware.cpu.arch == "x86_64"
+      - item.status.hardware.cpu.count >= 1
+    fail_msg: "BMH {{ item.metadata.name }} CPU verification failed"
+    success_msg: "BMH {{ item.metadata.name }} CPU: {{ item.status.hardware.cpu.arch }}, {{ item.status.hardware.cpu.count }} cores"
+  loop: "{{ bmh_list.resources }}"
+
+- name: Verify NICs are present on all BMHs
+  assert:
+    that:
+      - item.status.hardware.nics | length >= 1
+    fail_msg: "BMH {{ item.metadata.name }} has no NICs"
+    success_msg: "BMH {{ item.metadata.name }} has {{ item.status.hardware.nics | length }} NIC(s)"
+  loop: "{{ bmh_list.resources }}"
+
+- name: Print hardware summary
+  debug:
+    msg: >
+      BMH: {{ item.metadata.name }} |
+      State: {{ item.status.provisioning.state }} |
+      CPU: {{ item.status.hardware.cpu.count }}x {{ item.status.hardware.cpu.arch }} @ {{ item.status.hardware.cpu.clockMegahertz }}MHz |
+      NICs: {{ item.status.hardware.nics | map(attribute='mac') | list }}
+  loop: "{{ bmh_list.resources }}"
