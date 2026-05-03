@@ -1,6 +1,6 @@
 # metal3-kubernetes-lab
 
-A fully operational Metal3 development environment running on GCP, provisioning a Kubernetes cluster onto virtual bare metal nodes using the same developer workflow used by Ericsson and Red Hat contributors.
+A fully operational Metal3 development environment running on GCP, provisioning a Kubernetes cluster onto virtual bare metal nodes using the same developer workflow.
 
 **Metal3** ("metal cubed") is a [CNCF incubating project](https://metal3.io) co-led by Ericsson and Red Hat that brings Kubernetes-native lifecycle management to physical bare metal servers — the same infrastructure powering 5G networks worldwide.
 
